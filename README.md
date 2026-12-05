@@ -12,7 +12,6 @@ Buka `index.html` melalui browser modern. Tidak diperlukan proses build atau ser
 drawcraft/
 ├── index.html
 ├── README.md
-├── FIXES.md
 └── assets/
     ├── css/
     │   └── style.css
