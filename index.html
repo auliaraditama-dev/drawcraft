@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DrawCraft — Editor Diagram &amp; Generator ERD Modern</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script
+      src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"
+      defer
+    ></script>
+    <link rel="stylesheet" href="assets/css/style.css" />
+    <script>
+      try {
+        const savedTheme = JSON.parse(
+          localStorage.getItem("drawio_studio_lucide_v3") || "null",
+        );
+        if (savedTheme && savedTheme.darkMode)
+          document.documentElement.dataset.theme = "dark";
+      } catch (error) {}
+    </script>
+  </head>
+  <body>
+    <div id="app-shell">
+      <!-- BARIS 1: HEADER UTAMA -->
+      <header id="top-header">
+        <div class="hdr-group">
+          <button
+            class="btn btn-icon-only btn-outline"
+            id="btn-toggle-left-drawer"
+            aria-label="Buka atau tutup pustaka bentuk"
+            title="Buka/Tutup Pustaka Bentuk"
+          >
+            <i data-lucide="panel-left"></i>
+          </button>
+
+          <div class="brand-logo">
+            <div class="brand-icon-box">
+              <i data-lucide="workflow"></i>
+            </div>
+            <span class="brand-name-text">DrawCraft</span>
+          </div>
+
+          <input
+            type="text"
+            id="doc-title-input"
+            aria-label="Nama proyek diagram"
+            value="ERD_Sistem_E_Commerce"
+            title="Klik untuk mengganti nama proyek"
+          />
+
+          <nav class="menu-nav">
+            <!-- Menu File -->
+            <div class="dropdown-anchor">
+              <button class="btn" id="btn-menu-file">
+                <span>File</span>
+                <i data-lucide="chevron-down" class="icon-xs"></i>
+              </button>
+              <div class="dropdown-popover" id="pop-file">
+                <button class="dd-item" id="act-new-doc">
+                  <span class="dd-item-left"
+                    ><i data-lucide="file-plus-2"></i> Diagram Baru</span
+                  >
+                </button>
+                <button class="dd-item" id="act-import-json">
+                  <span class="dd-item-left"
+                    ><i data-lucide="folder-open"></i> Impor JSON</span
+                  >
+                </button>
+                <div class="dd-divider"></div>
+                <button class="dd-item" id="act-exp-png">
+                  <span class="dd-item-left"
+                    ><i data-lucide="image"></i> Ekspor PNG (2x HD)</span
+                  >
+                </button>
+                <button class="dd-item" id="act-exp-svg">
+                  <span class="dd-item-left"
+                    ><i data-lucide="file-code-2"></i> Ekspor SVG Vektor</span
+                  >
+                </button>
+                <button class="dd-item" id="act-exp-json">
+                  <span class="dd-item-left"
+                    ><i data-lucide="file-json"></i> Ekspor JSON Project</span
+                  >
+                </button>
+                <button class="dd-item" id="act-exp-sql">
+                  <span class="dd-item-left"
+                    ><i data-lucide="database-backup"></i> Ekspor SQL DDL
+                    (.sql)</span
+                  >
+                </button>
+              </div>
+            </div>
+
+            <!-- Menu Edit -->
+            <div class="dropdown-anchor">
+              <button class="btn" id="btn-menu-edit">
+                <span>Edit</span>
+                <i data-lucide="chevron-down" class="icon-xs"></i>
+              </button>
+              <div class="dropdown-popover" id="pop-edit">
+                <button class="dd-item" id="act-undo">
+                  <span class="dd-item-left"
+                    ><i data-lucide="undo-2"></i> Undo</span
+                  >
+                  <span class="dd-kbd">Ctrl+Z</span>
+                </button>
+                <button class="dd-item" id="act-redo">
+                  <span class="dd-item-left"
+                    ><i data-lucide="redo-2"></i> Redo</span
+                  >
+                  <span class="dd-kbd">Ctrl+Y</span>
+                </button>
+                <div class="dd-divider"></div>
+                <button class="dd-item" id="act-duplicate">
+                  <span class="dd-item-left"
+                    ><i data-lucide="copy-plus"></i> Duplikat</span
+                  >
+                  <span class="dd-kbd">Ctrl+D</span>
+                </button>
+                <button class="dd-item" id="act-select-all">
+                  <span class="dd-item-left"
+                    ><i data-lucide="box-select"></i> Pilih Semua</span
+                  >
+                  <span class="dd-kbd">Ctrl+A</span>
+                </button>
+                <button class="dd-item" id="act-delete">
+                  <span class="dd-item-left"
+                    ><i data-lucide="trash-2"></i> Hapus Terpilih</span
+                  >
+                  <span class="dd-kbd">Del</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Menu Tampilan -->
+            <div class="dropdown-anchor hide-tablet">
+              <button class="btn" id="btn-menu-view">
+                <span>Tampilan</span>
+                <i data-lucide="chevron-down" class="icon-xs"></i>
+              </button>
+              <div class="dropdown-popover" id="pop-view">
+                <button class="dd-item" id="act-toggle-grid">
+                  <span class="dd-item-left"
+                    ><i data-lucide="grid-3x3"></i> Toggle Dot Grid</span
+                  >
+                </button>
+                <button class="dd-item" id="act-toggle-guides">
+                  <span class="dd-item-left"
+                    ><i data-lucide="magnet"></i> Toggle Smart Guides</span
+                  >
+                </button>
+                <button class="dd-item" id="act-toggle-sketch">
+                  <span class="dd-item-left"
+                    ><i data-lucide="pen-tool"></i> Mode Sketsa Tangan</span
+                  >
+                </button>
+                <div class="dd-divider"></div>
+                <button class="dd-item" id="act-fit-screen">
+                  <span class="dd-item-left"
+                    ><i data-lucide="maximize-2"></i> Pas ke Layar</span
+                  >
+                </button>
+                <button class="dd-item" id="act-view-left">
+                  <span class="dd-item-left"
+                    ><i data-lucide="panel-left"></i> Toggle Panel Kiri</span
+                  >
+                </button>
+                <button class="dd-item" id="act-view-right">
+                  <span class="dd-item-left"
+                    ><i data-lucide="panel-right"></i> Toggle Panel Kanan</span
+                  >
+                </button>
+              </div>
+            </div>
+
+            <!-- Menu Template -->
+            <div class="dropdown-anchor">
+              <button class="btn" id="btn-menu-tpl">
+                <span>Template</span>
+                <i data-lucide="chevron-down" class="icon-xs"></i>
+              </button>
+              <div class="dropdown-popover" id="pop-tpl">
+                <button class="dd-item" data-tpl="flowchart_login">
+                  <span class="dd-item-left"
+                    ><i data-lucide="git-branch"></i> Flowchart Proses Login
+                    &amp; Autentikasi</span
+                  >
+                </button>
+                <button class="dd-item" data-tpl="microservices">
+                  <span class="dd-item-left"
+                    ><i data-lucide="cloud-cog"></i> Arsitektur Microservices
+                    Cloud</span
+                  >
+                </button>
+                <button class="dd-item" data-tpl="mindmap_product">
+                  <span class="dd-item-left"
+                    ><i data-lucide="network"></i> Mind Map Peluncuran
+                    Produk</span
+                  >
+                </button>
+                <button class="dd-item" data-tpl="org_chart">
+                  <span class="dd-item-left"
+                    ><i data-lucide="users"></i> Bagan Organisasi
+                    Perusahaan</span
+                  >
+                </button>
+                <button class="dd-item" data-tpl="erd_ecommerce">
+                  <span class="dd-item-left"
+                    ><i data-lucide="database"></i> ERD Sistem E-Commerce
+                    Lengkap</span
+                  >
+                </button>
+              </div>
+            </div>
+          </nav>
+        </div>
+
+        <div class="hdr-group">
+          <button
+            class="btn btn-erd"
+            id="btn-open-erd"
+            title="Generate ERD Otomatis dari Skema SQL / DBML"
+          >
+            <i data-lucide="database"></i>
+            <span class="btn-label-sm">Generate ERD Database</span>
+          </button>
+
+          <div class="dropdown-anchor hide-tablet">
+            <button class="btn btn-primary" id="btn-hdr-export">
+              <i data-lucide="download"></i>
+              <span>Ekspor</span>
+              <i data-lucide="chevron-down" class="icon-xs"></i>
+            </button>
+            <div class="dropdown-popover align-right" id="pop-export">
+              <button class="dd-item" id="qexp-png">
+                <span class="dd-item-left"
+                  ><i data-lucide="image"></i> Ekspor PNG (2x)</span
+                >
+              </button>
+              <button class="dd-item" id="qexp-svg">
+                <span class="dd-item-left"
+                  ><i data-lucide="file-code-2"></i> Ekspor SVG Vektor</span
+                >
+              </button>
+              <button class="dd-item" id="qexp-sql">
+                <span class="dd-item-left"
+                  ><i data-lucide="database-backup"></i> Ekspor SQL DDL
+                  (.sql)</span
+                >
+              </button>
+              <button class="dd-item" id="qexp-json">
+                <span class="dd-item-left"
+                  ><i data-lucide="file-json"></i> Ekspor JSON Project</span
+                >
+              </button>
+            </div>
+          </div>
+
+          <button
+            class="btn btn-icon-only btn-outline"
+            id="btn-theme-toggle"
+            aria-label="Ganti tema gelap atau terang"
+            title="Ganti Tema Gelap / Terang"
+          >
+            <i data-lucide="moon" id="theme-icon"></i>
+          </button>
+
+          <button
+            class="btn btn-icon-only btn-outline"
+            id="btn-toggle-right-drawer"
+            aria-label="Buka atau tutup inspector"
+            title="Buka/Tutup Panel Inspector"
+          >
+            <i data-lucide="panel-right"></i>
+          </button>
+        </div>
+
+        <input
+          type="file"
+          id="file-import-input"
+          accept=".json,application/json"
+          style="display: none"
+        />
+      </header>
+
+      <!-- BARIS 2: TOOLBAR CEPAT -->
+      <div id="secondary-toolbar">
+        <!-- Alat Gambar -->
+        <button class="tool-btn active" id="tool-select" title="Alat Pilih [V]">
+          <i data-lucide="mouse-pointer-2"></i>
+          <span>Pilih [V]</span>
+        </button>
+        <button class="tool-btn" id="tool-pan" title="Alat Geser Kanvas [H]">
+          <i data-lucide="hand"></i>
+          <span>Geser [H]</span>
+        </button>
+        <button class="tool-btn" id="tool-text" title="Tambah Teks Bebas [T]">
+          <i data-lucide="type"></i>
+          <span>Teks [T]</span>
+        </button>
+        <button class="tool-btn" id="tool-connect" title="Tarik Konektor [C]">
+          <i data-lucide="arrow-up-right"></i>
+          <span>Konektor [C]</span>
+        </button>
+
+        <div class="tb-sep"></div>
+
+        <!-- Gaya Rute Konektor -->
+        <button
+          class="tool-btn"
+          id="route-orthogonal"
+          title="Rute Garis Ortogonal Siku"
+        >
+          <i data-lucide="corner-down-right"></i>
+          <span>Ortogonal</span>
+        </button>
+        <button class="tool-btn" id="route-straight" title="Rute Garis Lurus">
+          <i data-lucide="minus"></i>
+          <span>Lurus</span>
+        </button>
+        <button
+          class="tool-btn"
+          id="route-curved"
+          title="Rute Garis Melengkung"
+        >
+          <i data-lucide="spline"></i>
+          <span>Melengkung</span>
+        </button>
+
+        <div class="tb-sep"></div>
+
+        <!-- Gaya Ujung / Notasi Relasi Konektor -->
+        <button class="tool-btn" id="arrow-arrow" title="Panah Satu Arah">
+          <i data-lucide="arrow-right"></i>
+          <span>Panah</span>
+        </button>
+        <button class="tool-btn" id="arrow-both" title="Panah Dua Arah">
+          <i data-lucide="arrow-left-right"></i>
+          <span>Dua Arah</span>
+        </button>
+        <button class="tool-btn" id="arrow-none" title="Tanpa Panah">
+          <i data-lucide="git-commit-horizontal"></i>
+          <span>Tanpa Panah</span>
+        </button>
+        <button
+          class="tool-btn"
+          id="arrow-erd-1n"
+          title="Relasi ERD 1 ke N (Crow's Foot)"
+        >
+          <i data-lucide="git-fork"></i>
+          <span>ERD 1:N</span>
+        </button>
+        <button class="tool-btn" id="arrow-erd-11" title="Relasi ERD 1 ke 1">
+          <i data-lucide="equal"></i>
+          <span>ERD 1:1</span>
+        </button>
+
+        <div class="tb-sep"></div>
+
+        <!-- Aksi Cepat -->
+        <button class="tool-btn icon-sq" id="tb-undo" title="Undo (Ctrl+Z)">
+          <i data-lucide="undo-2"></i>
+        </button>
+        <button class="tool-btn icon-sq" id="tb-redo" title="Redo (Ctrl+Y)">
+          <i data-lucide="redo-2"></i>
+        </button>
+        <button
+          class="tool-btn icon-sq"
+          id="tb-duplicate"
+          title="Duplikat (Ctrl+D)"
+        >
+          <i data-lucide="copy-plus"></i>
+        </button>
+        <button class="tool-btn icon-sq" id="tb-front" title="Bawa ke Depan">
+          <i data-lucide="bring-to-front"></i>
+        </button>
+        <button class="tool-btn icon-sq" id="tb-back" title="Kirim ke Belakang">
+          <i data-lucide="send-to-back"></i>
+        </button>
+        <button
+          class="tool-btn"
+          id="tb-sketch"
+          title="Toggle Gaya Sketsa Tangan"
+        >
+          <i data-lucide="pen-tool"></i>
+          <span>Sketsa</span>
+        </button>
+        <button
+          class="tool-btn icon-sq"
+          id="tb-delete"
+          title="Hapus Terpilih (Delete)"
+          style="color: var(--danger)"
+        >
+          <i data-lucide="trash-2"></i>
+        </button>
+      </div>
+
+      <!-- WORKSPACE UTAMA -->
+      <div id="workspace-main">
+        <div id="drawer-backdrop"></div>
+
+        <!-- PANEL KIRI: PUSTAKA BENTUK & SCRATCHPAD -->
+        <aside id="left-drawer">
+          <div
+            class="drawer-resizer"
+            id="left-resizer"
+            title="Tarik untuk mengubah lebar sidebar (Klik ganda untuk reset)"
+          ></div>
+          <div class="drawer-header-mobile">
+            <span>Pustaka Bentuk</span>
+            <button
+              class="btn btn-icon-only"
+              id="btn-close-left-mobile"
+              aria-label="Tutup pustaka bentuk"
+            >
+              <i data-lucide="x"></i>
+            </button>
+          </div>
+
+          <div class="search-box-wrap">
+            <div class="search-input-inner">
+              <span class="search-ico"><i data-lucide="search"></i></span>
+              <input
+                type="text"
+                id="shape-search-input"
+                aria-label="Cari bentuk"
+                placeholder="Cari bentuk atau komponen..."
+              />
+              <button id="btn-clear-search" title="Bersihkan Pencarian">
+                <i data-lucide="x" class="icon-xs"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="category-pills" id="category-pills"></div>
+
+          <div id="shape-library-scroll"></div>
+        </aside>
+
+        <!-- KANVAS INFINITE SVG DI TENGAH -->
+        <main id="canvas-stage">
+          <svg id="diagram-svg" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <pattern
+                id="dot-grid-pattern"
+                width="20"
+                height="20"
+                patternUnits="userSpaceOnUse"
+              >
+                <circle cx="1.5" cy="1.5" r="1.2" fill="var(--dot-color)" />
+              </pattern>
+
+              <filter
+                id="node-drop-shadow"
+                x="-15%"
+                y="-15%"
+                width="130%"
+                height="130%"
+              >
+                <feDropShadow
+                  dx="0"
+                  dy="4"
+                  stdDeviation="5"
+                  flood-color="#0f172a"
+                  flood-opacity="0.14"
+                />
+              </filter>
+
+              <filter
+                id="sketch-filter"
+                x="-5%"
+                y="-5%"
+                width="110%"
+                height="110%"
+              >
+                <feTurbulence
+                  type="fractalNoise"
+                  baseFrequency="0.03"
+                  numOctaves="2"
+                  result="noise"
+                />
+                <feDisplacementMap
+                  in="SourceGraphic"
+                  in2="noise"
+                  scale="2.2"
+                  xChannelSelector="R"
+                  yChannelSelector="G"
+                />
+              </filter>
+
+              <filter
+                id="node-sketch-shadow-filter"
+                x="-20%"
+                y="-20%"
+                width="140%"
+                height="140%"
+              >
+                <feDropShadow
+                  dx="0"
+                  dy="4"
+                  stdDeviation="5"
+                  flood-color="#0f172a"
+                  flood-opacity="0.14"
+                  result="shadow"
+                />
+                <feTurbulence
+                  type="fractalNoise"
+                  baseFrequency="0.03"
+                  numOctaves="2"
+                  result="noise"
+                />
+                <feDisplacementMap
+                  in="shadow"
+                  in2="noise"
+                  scale="2.2"
+                  xChannelSelector="R"
+                  yChannelSelector="G"
+                />
+              </filter>
+            </defs>
+
+            <rect
+              id="dot-grid-rect"
+              width="100%"
+              height="100%"
+              fill="url(#dot-grid-pattern)"
+            />
+
+            <g id="viewport-group">
+              <g id="layer-edges"></g>
+              <g id="layer-nodes"></g>
+              <g id="layer-guides"></g>
+              <g id="layer-overlay"></g>
+            </g>
+          </svg>
+
+          <textarea
+            id="inline-text-editor"
+            aria-label="Editor teks objek"
+            rows="2"
+          ></textarea>
+        </main>
+
+        <!-- PANEL KANAN: INSPECTOR KONTEKSTUAL & EDITOR TABEL ERD -->
+        <aside id="right-drawer">
+          <div
+            class="drawer-resizer"
+            id="right-resizer"
+            title="Tarik untuk mengubah lebar panel (Klik ganda untuk reset)"
+          ></div>
+          <div class="drawer-header-mobile">
+            <span>Inspector &amp; Properti</span>
+            <button
+              class="btn btn-icon-only"
+              id="btn-close-right-mobile"
+              aria-label="Tutup inspector"
+            >
+              <i data-lucide="x"></i>
+            </button>
+          </div>
+
+          <div class="inspector-tabs" id="inspector-tabs-bar">
+            <button class="insp-tab active" data-tab="style">
+              <i data-lucide="palette" class="icon-xs"></i> Gaya
+            </button>
+            <button class="insp-tab" data-tab="text">
+              <i data-lucide="type" class="icon-xs"></i> Teks
+            </button>
+            <button class="insp-tab" data-tab="arrange">
+              <i data-lucide="sliders-horizontal" class="icon-xs"></i> Susun
+            </button>
+          </div>
+
+          <div id="inspector-scroll"></div>
+        </aside>
+      </div>
+
+      <!-- BILAH STATUS MULTI-HALAMAN DI BAWAH -->
+      <footer id="bottom-bar">
+        <div class="pages-list" id="pages-list"></div>
+
+        <div class="status-right">
+          <span id="status-selection">0 terpilih</span>
+          <span id="status-sep-1">•</span>
+          <span id="status-coords">X: 0, Y: 0</span>
+          <button class="mini-bar-btn" id="btn-zoom-out" title="Perkecil Zoom">
+            <i data-lucide="minus" class="icon-xs"></i>
+          </button>
+          <span
+            id="status-zoom"
+            style="
+              min-width: 40px;
+              text-align: center;
+              font-family: var(--font-mono);
+              font-weight: 600;
+              color: var(--text-primary);
+            "
+            >100%</span
+          >
+          <button class="mini-bar-btn" id="btn-zoom-in" title="Perbesar Zoom">
+            <i data-lucide="plus" class="icon-xs"></i>
+          </button>
+          <button class="mini-bar-btn" id="btn-zoom-fit" title="Pas ke Layar">
+            <i data-lucide="maximize-2" class="icon-xs"></i>
+            <span class="btn-label-sm">Pas</span>
+          </button>
+        </div>
+      </footer>
+    </div>
+
+    <!-- MENU KONTEKS KLIK KANAN -->
+    <div id="canvas-context-menu">
+      <button class="dd-item" id="ctx-duplicate">
+        <span class="dd-item-left"
+          ><i data-lucide="copy-plus"></i> Duplikat</span
+        ><span class="dd-kbd">Ctrl+D</span>
+      </button>
+      <button class="dd-item" id="ctx-copy">
+        <span class="dd-item-left"><i data-lucide="copy"></i> Salin</span
+        ><span class="dd-kbd">Ctrl+C</span>
+      </button>
+      <button class="dd-item" id="ctx-paste">
+        <span class="dd-item-left"
+          ><i data-lucide="clipboard-paste"></i> Tempel</span
+        ><span class="dd-kbd">Ctrl+V</span>
+      </button>
+      <button class="dd-item" id="ctx-scratchpad">
+        <span class="dd-item-left"
+          ><i data-lucide="bookmark-plus"></i> Simpan ke Scratchpad</span
+        >
+      </button>
+      <div class="dd-divider"></div>
+      <button class="dd-item" id="ctx-front">
+        <span class="dd-item-left"
+          ><i data-lucide="bring-to-front"></i> Bawa ke Depan</span
+        >
+      </button>
+      <button class="dd-item" id="ctx-back">
+        <span class="dd-item-left"
+          ><i data-lucide="send-to-back"></i> Kirim ke Belakang</span
+        >
+      </button>
+      <div class="dd-divider"></div>
+      <button class="dd-item" id="ctx-delete" style="color: var(--danger)">
+        <span class="dd-item-left"><i data-lucide="trash-2"></i> Hapus</span
+        ><span class="dd-kbd">Del</span>
+      </button>
+    </div>
+
+    <!-- MODAL GENERATOR ERD DATABASE OTOMATIS -->
+    <div
+      class="modal-overlay"
+      id="erd-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="erd-dialog-heading"
+    >
+      <div class="erd-dialog">
+        <div class="erd-dialog-hdr">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <div
+              class="brand-icon-box"
+              style="background: linear-gradient(135deg, #0d9488, #0f766e)"
+            >
+              <i data-lucide="database"></i>
+            </div>
+            <div>
+              <h3
+                id="erd-dialog-heading"
+                style="font-size: 15px; font-weight: 700"
+              >
+                Generator ERD Database Otomatis
+              </h3>
+              <p style="font-size: 11.5px; color: var(--text-muted)">
+                Konversi skrip SQL DDL (<code>CREATE TABLE</code>) atau sintaks
+                bergaya DBML (<code>Table / Ref:</code>) menjadi diagram relasi
+                tabel secara otomatis.
+              </p>
+            </div>
+          </div>
+          <button
+            class="btn btn-icon-only"
+            id="btn-close-erd"
+            aria-label="Tutup generator ERD"
+          >
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+
+        <div class="erd-dialog-body">
+          <div>
+            <div class="insp-label-hdr" style="margin-bottom: 7px">
+              Preset Skema Database Siap Pakai
+            </div>
+            <div class="preset-row">
+              <button class="preset-pill" data-preset="ecommerce">
+                <i data-lucide="shopping-cart" class="icon-xs"></i> E-Commerce /
+                Toko Online
+              </button>
+              <button class="preset-pill" data-preset="akademik">
+                <i data-lucide="graduation-cap" class="icon-xs"></i> Sistem
+                Akademik Kampus
+              </button>
+              <button class="preset-pill" data-preset="pos">
+                <i data-lucide="receipt" class="icon-xs"></i> Kasir POS &amp;
+                Inventori
+              </button>
+              <button class="preset-pill" data-preset="saas">
+                <i data-lucide="kanban" class="icon-xs"></i> Manajemen Proyek
+                SaaS (DBML)
+              </button>
+            </div>
+          </div>
+
+          <div class="code-editor-box">
+            <div id="sql-gutter">1</div>
+            <textarea
+              id="sql-input-area"
+              aria-label="Input skema SQL atau DBML"
+              spellcheck="false"
+              placeholder="Tempelkan skrip SQL CREATE TABLE atau sintaks DBML di sini..."
+            ></textarea>
+          </div>
+
+          <div class="erd-config-grid">
+            <label
+              style="
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                cursor: pointer;
+                font-size: 12px;
+              "
+            >
+              <input type="checkbox" id="chk-auto-fk" checked />
+              <span>Deteksi otomatis relasi kolom <code>*_id</code></span>
+            </label>
+
+            <div style="display: flex; align-items: center; gap: 8px">
+              <span style="color: var(--text-secondary)">Target Kanvas:</span>
+              <select class="form-select" id="sel-erd-target" style="flex: 1">
+                <option value="replace">Timpa Halaman Aktif</option>
+                <option value="newpage">Buat di Halaman Baru</option>
+              </select>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 8px">
+              <span style="color: var(--text-secondary)">Warna Header:</span>
+              <select class="form-select" id="sel-erd-color" style="flex: 1">
+                <option value="#2563eb">Biru Cobalt</option>
+                <option value="#0d9488">Hijau Zamrud</option>
+                <option value="#4f46e5">Indigo Modern</option>
+                <option value="#475569">Slate Gelap</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="erd-dialog-ftr">
+          <div
+            style="
+              display: flex;
+              align-items: center;
+              gap: 7px;
+              font-size: 12px;
+              color: var(--text-secondary);
+            "
+          >
+            <i data-lucide="check-circle-2" style="color: var(--erd)"></i>
+            <span id="erd-preview-stats"
+              >Pratinjau: 0 Tabel, 0 Kolom, 0 Relasi</span
+            >
+          </div>
+          <div style="display: flex; gap: 8px">
+            <button class="btn btn-outline" id="btn-cancel-erd">Batal</button>
+            <button
+              class="btn btn-erd"
+              id="btn-submit-erd"
+              style="height: 34px; padding: 0 16px"
+            >
+              <i data-lucide="sparkles"></i>
+              <span>Generate Diagram ERD</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOTIFIKASI TOAST -->
+    <div id="toast-notification">
+      <i data-lucide="info" id="toast-icon"></i>
+      <span id="toast-text">Notifikasi</span>
+    </div>
+
+    <!-- BADGE INDIKATOR LEBAR SIDEBAR SAAT DIGESER -->
+    <div id="resize-width-badge">260 px</div>
+
+    <script src="assets/js/app.js"></script>
+  </body>
+</html>
